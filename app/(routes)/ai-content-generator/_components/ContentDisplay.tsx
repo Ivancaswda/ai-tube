@@ -42,13 +42,13 @@ const ContentDisplay = ({ content, loading }: Props) => {
     return (
         <div className="mt-10 space-y-8">
 
-            {/* Titles with SEO score */}
+
             <div className="border rounded-xl p-6">
                 <h2 className="text-xl font-semibold mb-4">Предложения заголовков для видео</h2>
                 {content.content.titles.map((titleItem, index) => (
                     <div
                         key={index}
-                        className="flex justify-between items-center bg-gray-100 p-3 rounded mb-2"
+                        className="flex justify-between items-center  p-3 rounded mb-2"
                     >
                         <span className="font-medium">{titleItem.title}</span>
                         <Badge className="text-sm">{titleItem.seo_score}</Badge>
@@ -79,7 +79,7 @@ const ContentDisplay = ({ content, loading }: Props) => {
                         {content.content.video_steps.map((step, index) => (
                             <div
                                 key={index}
-                                className="border-l-4 border-green-500 bg-gray-50 p-4 rounded shadow-sm hover:shadow-md transition flex flex-col"
+                                className="border-l-4 border-green-500 p-4 rounded shadow-sm hover:shadow-md transition flex flex-col"
                             >
                                 <h3 className="font-semibold mb-1">Этап {index + 1}</h3>
                                 <p className="text-gray-700 text-sm">{step}</p>

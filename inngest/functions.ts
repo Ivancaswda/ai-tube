@@ -261,6 +261,7 @@ export const GenerateAIContent = inngest.createFunction(
     }
 );
 
+
 export const ThumbnailSearchAgent = createAgent({
     name: 'ThumbnailSearchAgent',
     description: 'agent who helps to search thumbnail',
@@ -273,18 +274,24 @@ export const ThumbnailSearchAgent = createAgent({
     })
 })
 
+
 export const ThumbnailSearch = inngest.createFunction(
     {id: 'ai/thumbnail-search'},
     {event: 'ai/thumbnail-search'},
     async ({ event, step }) => {
         const {query, thumbnailUrl} = event.data
 
-            const resp = await ThumbnailSearchAgent.run(thumbnailUrl);
+        const resp = await ThumbnailSearchAgent.run(thumbnailUrl);
+        const rawOutput = resp.output[0].content;
 
+        let result: string[] = [];
+        try {
+            result = JSON.parse(rawOutput);
+        } catch (e) {
+            console.error('Failed to parse Gemini output as JSON', rawOutput);
+        }
 
-        const result = resp.output[0].content
-
-        return result!
+        return result;
     }
 )
 
@@ -318,6 +325,17 @@ export const GetTrendingKeywordsAgent = createAgent({
         apiKey: process.env.GEMINI_API_KEY,
     })
 });
+function extractJson(text: string): any {
+    const match = text.match(/```json\s*([\s\S]*?)```/);
+    const jsonString = match ? match[1] : text;
+
+    try {
+        return JSON.parse(jsonString);
+    } catch (err) {
+        console.error("❌ Ошибка парсинга JSON:", err, "Текст:", jsonString);
+        return null;
+    }
+}
 
 export const GetTrendingKeywords = inngest.createFunction(
     {id: 'ai/trending-keywords'},
@@ -330,10 +348,10 @@ export const GetTrendingKeywords = inngest.createFunction(
             const response = await axios.get('https://www.googleapis.com/youtube/v3/videos', {
                 params: {
                     part: 'snippet,statistics',
-                    chart: 'mostPopular', // Получаем популярные видео
-                    regionCode: 'US', // Можно изменить на другой регион
-                    maxResults: 10, // Количество популярных видео
-                    q: userInput,  // Используем переданный запрос
+                    chart: 'mostPopular',
+                    regionCode: 'US',
+                    maxResults: 10,
+                    q: userInput,
                     key: process.env.YOUTUBE_API_KEY,
                 },
             });
@@ -380,9 +398,8 @@ export const GetTrendingKeywords = inngest.createFunction(
 
         console.log('RESPONSE===', resp);
 
-        const responseText = resp.output[0].content.trim().replace(/^```json\n/, '').replace(/\n```$/, '');
-        const parsedData = JSON.parse(responseText);
-
+          const parsedData = extractJson(resp.output[0].content.trim());
+        console.log(parsedData)
         const keywordsList = parsedData.keywords.map((keyword: any) => ({
             keyword: keyword.keyword,
             score: keyword.score,
